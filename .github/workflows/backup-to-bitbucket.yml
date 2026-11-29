@@ -1,0 +1,48 @@
+# Copies this repo to Bitbucket after every push to GitHub.
+# Needs a repo secret BITBUCKET_TOKEN (Atlassian API token with Bitbucket
+# read:repository and write:repository scopes).
+# Optional repo variable BITBUCKET_WORKSPACE (defaults to fannymae-publishing).
+# The Bitbucket repo must exist, be empty, and have the same name as this repo.
+name: Backup to Bitbucket
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: bitbucket-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the token is set
+        env:
+          BITBUCKET_TOKEN: ${{ secrets.BITBUCKET_TOKEN }}
+        run: |
+          if [ -z "$BITBUCKET_TOKEN" ]; then
+            echo "::error::Add a repo secret named BITBUCKET_TOKEN first."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push all branches and tags to Bitbucket
+        env:
+          BITBUCKET_TOKEN: ${{ secrets.BITBUCKET_TOKEN }}
+          WORKSPACE: ${{ vars.BITBUCKET_WORKSPACE || 'fannymae-publishing' }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          git config --global credential.helper ""
+          URL="https://x-bitbucket-api-token-auth:${BITBUCKET_TOKEN}@bitbucket.org/${WORKSPACE}/${REPO}.git"
+          REFSPECS=""
+          for b in $(git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin); do
+            [ "$b" = "HEAD" ] && continue
+            REFSPECS="$REFSPECS refs/remotes/origin/$b:refs/heads/$b"
+          done
+          git push --force "$URL" $REFSPECS
+          git push --force "$URL" --tags
