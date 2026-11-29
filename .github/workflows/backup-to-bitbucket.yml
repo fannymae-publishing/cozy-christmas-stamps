@@ -1,8 +1,9 @@
 # Copies this repo to Bitbucket after every push to GitHub.
 # Needs a repo secret BITBUCKET_TOKEN (Atlassian API token with Bitbucket
 # read:repository and write:repository scopes).
-# Optional repo variable BITBUCKET_WORKSPACE (defaults to fannymae-publishing).
-# The Bitbucket repo must exist, be empty, and have the same name as this repo.
+# All GitHub repos back up into one Bitbucket repo (fannymaepub/backups2026).
+# Each repo's branches land as <repo-name>/<branch>, e.g. cozy-christmas-stamps/main,
+# so repos never overwrite each other or the Bitbucket repo's own main branch.
 name: Backup to Bitbucket
 
 on:
@@ -31,18 +32,21 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Push all branches and tags to Bitbucket
+      - name: Push branches and tags to Bitbucket
         env:
           BITBUCKET_TOKEN: ${{ secrets.BITBUCKET_TOKEN }}
-          WORKSPACE: ${{ vars.BITBUCKET_WORKSPACE || 'fannymae-publishing' }}
+          WORKSPACE: fannymaepub
+          TARGET: backups2026
           REPO: ${{ github.event.repository.name }}
         run: |
           git config --global credential.helper ""
-          URL="https://x-bitbucket-api-token-auth:${BITBUCKET_TOKEN}@bitbucket.org/${WORKSPACE}/${REPO}.git"
+          URL="https://x-bitbucket-api-token-auth:${BITBUCKET_TOKEN}@bitbucket.org/${WORKSPACE}/${TARGET}.git"
           REFSPECS=""
           for b in $(git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin); do
             [ "$b" = "HEAD" ] && continue
-            REFSPECS="$REFSPECS refs/remotes/origin/$b:refs/heads/$b"
+            REFSPECS="$REFSPECS refs/remotes/origin/$b:refs/heads/$REPO/$b"
+          done
+          for t in $(git tag); do
+            REFSPECS="$REFSPECS refs/tags/$t:refs/tags/$REPO/$t"
           done
           git push --force "$URL" $REFSPECS
-          git push --force "$URL" --tags
