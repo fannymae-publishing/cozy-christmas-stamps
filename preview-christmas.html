@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
 <title>Cozy Christmas Stamp Pack: 33 Printable Postage-Style Stamps</title>
 <meta name="description" content="33 printable vintage-style Christmas stamps plus 16 free matching gift tags, for pen pals, snail mail, journals and planners. Instant download, US Letter and A4 PDFs plus 33 transparent PNGs.">
 <meta property="og:title" content="Cozy Christmas Stamp Pack: 33 Printable Postage-Style Stamps">
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{--pine:#0F3D2E;--pine-dark:#0A2A20;--berry:#B3122E;--gold:#E9B949;--cream:#FBF5E9;--sand:#F3EAD6;--line:#E6DCC6;--muted:#5B5247;--body:#4A433A;--ice:#DCE8EF}
-:root{color-scheme:only light}
+:root{color-scheme:light dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--cream);color:var(--pine);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif}
@@ -144,6 +144,12 @@ footer .base{border-top:1px solid #1F4A3B;font-size:13px;display:flex;flex-wrap:
   .wear img{height:360px}
   .promo img{height:380px}
   nav.main{order:3;flex-basis:100%;gap:4px 16px}
+}
+/* Samsung Internet only skips its forced dark mode on sites that bring their own dark theme.
+   Our "dark theme" deliberately keeps the same Christmas colours. */
+@media (prefers-color-scheme: dark){
+  html,body{background:#FBF5E9;color:#0F3D2E}
+  .card,.box,details{background:#fff}
 }
 </style>
 </head>
